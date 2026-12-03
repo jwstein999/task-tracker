@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Daily Task Tracker</title>
+<meta name="theme-color" content="#5b2a8c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tasks">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="pop" id="pop" hidden role="menu"></div>
+
+<div class="auth" id="auth" hidden>
+  <form id="authform" autocomplete="on">
+    <h1>Daily Task Tracker</h1>
+    <p id="authmsg">Sign in to keep your tasks in sync between your phone and computer.</p>
+    <label id="alemail">Email<input type="email" id="aemail" autocomplete="email" required></label>
+    <label id="alpw">Password<input type="password" id="apw" autocomplete="current-password" required minlength="6"></label>
+    <div class="autherr" id="aerr" role="alert"></div>
+    <div class="rowb" id="abtns"><button class="go" type="submit" id="asignin">Sign in</button><button type="button" class="pill" id="asignup" style="height:48px">Create account</button></div>
+    <div class="rowb" id="aretry" hidden><button type="button" class="go" id="aretrybtn">Try again</button></div>
+    <div class="foot"><button type="button" class="link" id="areset">Forgot password?</button><a href="privacy.html">Privacy</a></div>
+  </form>
+</div>
+
+<div class="welcome" id="welcome" hidden>
+  <div class="glass" role="dialog" aria-modal="true" aria-label="Welcome setup">
+    <div class="wdots" id="wdots" aria-hidden="true"></div>
+    <div class="wstage" id="wstage"></div>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <header>
+    <svg class="ring" id="ring" viewBox="0 0 54 54" aria-hidden="true"></svg>
+    <div class="ttl"><h1 id="hday">Today</h1><div class="sub" id="hsub">Loading your list…</div></div>
+    <div class="hbtn">
+      <div class="segv topnav" id="topnav"><button data-nav="tasks">Tasks</button><button data-nav="plan">Plan</button><button data-nav="progress">Progress</button></div>
+      <button class="pill" id="install" hidden>Install app</button>
+      <button class="icon" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <div class="banner" id="banner"></div>
+
+  <div id="tasksview">
+    <form class="add" id="addform" autocomplete="off">
+      <div class="addrow">
+        <input id="addt" placeholder="Add a task… e.g. email Sam about the budget" aria-label="New task" enterkeyhint="done">
+        <button type="button" class="icon mic" id="mic" aria-label="Dictate a task"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></button>
+        <button class="go" type="submit">Add</button>
+      </div>
+      <button type="button" class="addsum" id="addsum" aria-expanded="false"></button>
+      <div class="opts">
+        <div class="catbox" id="addcat"></div>
+        <div id="adddue"></div>
+        <div id="addtime"></div>
+        <div id="addrep"></div>
+        <div class="flagbox"><span class="wl">Flags</span><div class="flags"><button type="button" class="tog urg" id="addurg" aria-pressed="false">Urgent</button><button type="button" class="tog" id="addtags">Tags ▾</button></div></div>
+        <input type="date" id="adddate" class="hiddate" tabindex="-1" aria-hidden="true">
+      </div>
+    </form>
+
+    <div class="viewbar">
+      <div><span class="wl">Show</span><div class="segv" id="viewseg"></div></div>
+      <div><span class="wl">&nbsp;</span><button type="button" class="tog" id="caltog" aria-pressed="false">Calendar ▾</button></div>
+      <div id="filt"></div>
+    </div>
+    <div class="selnote" id="selnote"></div>
+    <div class="cal" id="minical" hidden></div>
+    <div class="key"><span><i class="k1"></i>Shaded bar = time the task takes</span><span><i class="k2"></i>Due today</span><span><i class="k3"></i>Urgent</span><span><i class="k4"></i>Upcoming repeat</span><span class="touchonly">Swipe right to finish, left to push a day</span></div>
+    <main id="list"></main>
+  </div>
+
+  <div id="planview" class="planwrap" hidden>
+    <div class="cal" id="plancal"></div>
+    <div class="banner moving" id="moving" hidden></div>
+    <form class="card planadd" id="planform" autocomplete="off">
+      <span class="wl" id="planlbl">Add a task</span>
+      <div class="addrow"><input id="plant" placeholder="What needs to happen that day?" aria-label="New task for the selected day" enterkeyhint="done"><button class="go" type="submit">Add</button></div>
+      <div class="opts"><div class="catbox" id="plancat"></div><div id="plantime"></div></div>
+    </form>
+    <main id="planlist"></main>
+  </div>
+
+  <div id="progview" hidden></div>
+</div>
+
+<nav class="tabbar" id="tabbar" aria-label="Screens"><button data-nav="tasks">Tasks</button><button data-nav="plan">Plan</button><button data-nav="progress">Progress</button></nav>
+<input type="date" id="movedate" class="hiddate" tabindex="-1" aria-hidden="true">
+<div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Undo</button></div>
+
+<script src="config.js"></script>
+<script src="store.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
